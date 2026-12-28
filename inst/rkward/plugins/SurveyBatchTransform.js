@@ -18,7 +18,11 @@ function preview(){
         });
     }
 
-    function getDesignName(raw_vars_string) {
+    function getDesignName(raw_vars_string, obj_slot_id) {
+        if (obj_slot_id) {
+            var obj_val = getValue(obj_slot_id);
+            if (obj_val && obj_val !== "") return obj_val;
+        }
         if (!raw_vars_string) return "";
         var first_var = raw_vars_string.split("\n")[0];
         if (first_var.indexOf("$variables") > -1) {
@@ -48,53 +52,64 @@ function preview(){
       var vars = getCol("vars_tr");
       if (vars.length === 0) return;
       var raw_vars = getValue("vars_tr");
-      var design_name = getDesignName(raw_vars);
+      var design_name = getDesignName(raw_vars, "obj_tr");
 
       var func = getValue("func_tr");
       var func_cust = getValue("func_cust");
       var use_na_rm = getValue("tr_narm_cbox") == "1";
       var use_zeros_na = getValue("tr_zeros_na_cbox") == "1";
       var naming = getValue("names_tr");
-      var save_name = getValue("save_tr");
       var groups = getCol("vars_group_tr");
 
       var group_start = "";
       var group_end = "";
       if (groups.length > 0) {
-          group_start = " %>% srvyr::group_by(" + groups.join(", ") + ")";
-          group_end = " %>% srvyr::ungroup()";
+          var q_groups = groups.map(function(g) { return "`" + g + "`"; }).join(", ");
+          group_start = " %>% dplyr::group_by(" + q_groups + ")";
+          group_end = " %>% dplyr::ungroup()";
+      }
+
+      var svy_group_start = "";
+      var svy_group_end = "";
+      if (groups.length > 0) {
+          var q_svy_g = groups.map(function(g) { return "`" + g + "`"; }).join(", ");
+          svy_group_start = " %>% srvyr::group_by(" + q_svy_g + ")";
+          svy_group_end = " %>% srvyr::ungroup()";
       }
 
       var input_ptr = use_zeros_na ? "dplyr::na_if(., 0)" : ".";
-
       var fn_call = "";
       if (func == "custom") {
           fn_call = func_cust;
       } else {
           var is_summary = ["mean","sum","sd","var","min","max"].indexOf(func) > -1;
-
           if (use_zeros_na || (use_na_rm && is_summary)) {
              var params = input_ptr;
-             if (use_na_rm && is_summary) {
-                 params += ", na.rm = TRUE";
-             }
-             // FIX: Explicitly wrap the lambda in a named list so {.fn} gets the correct name
+             if (use_na_rm && is_summary) params += ", na.rm = TRUE";
              fn_call = "list(" + func + " = ~ " + func + "(" + params + "))";
           } else {
              fn_call = func;
           }
       }
       var name_arg = (naming == "") ? "" : ", .names = \"" + naming + "\"";
+      var quoted_vars = vars.map(function(v) { return "'" + v.replace(/'/g, "\\'") + "'"; }).join(", ");
 
       
-      // PREVIEW MODE
-      vars = vars.slice(0, 1); // Limit to 1 var
-      var quoted_vars = vars.map(function(v) { return "'" + v + "'"; }).join(", ");
+      // PREVIEW MODE: Subset 50 rows & working columns BEFORE mutating (zero 15M RAM spike)
+      var all_cols = groups.concat(vars).filter(function(v, i, a) { return a.indexOf(v) === i; });
+      var quoted_all = all_cols.map(function(v) { return "'" + v.replace(/'/g, "\\'") + "'"; }).join(", ");
 
-      echo("require(srvyr)\n");
       echo("require(dplyr)\n");
-      echo("prev_svy <- " + design_name + " %>% srvyr::as_survey() %>% head(50)" + group_start + " %>% dplyr::mutate(dplyr::across(c(" + quoted_vars + "), " + fn_call + name_arg + "))" + group_end + "\n");
-      echo("preview_data <- prev_svy %>% as.data.frame()\n");
+      echo("src_df <- if('variables' %in% names(" + design_name + ")) " + design_name + "$variables else " + design_name + "\n");
+      echo("prev_df <- utils::head(src_df[, c(" + quoted_all + "), drop = FALSE], 50)\n");
+      if (naming === "") {
+          echo("prev_orig <- prev_df[, c(" + quoted_vars + "), drop = FALSE]\n");
+          echo("names(prev_orig) <- paste0(names(prev_orig), '_old')\n");
+          echo("prev_new <- prev_df" + group_start + " %>% dplyr::mutate(dplyr::across(c(" + quoted_vars + "), " + fn_call + "))" + group_end + "\n");
+          echo("preview_data <- as.data.frame(cbind(prev_orig, prev_new))\n");
+      } else {
+          echo("preview_data <- as.data.frame(prev_df" + group_start + " %>% dplyr::mutate(dplyr::across(c(" + quoted_vars + "), " + fn_call + name_arg + "))" + group_end + ")\n");
+      }
         
 }
 
@@ -124,7 +139,11 @@ function calculate(is_preview){
         });
     }
 
-    function getDesignName(raw_vars_string) {
+    function getDesignName(raw_vars_string, obj_slot_id) {
+        if (obj_slot_id) {
+            var obj_val = getValue(obj_slot_id);
+            if (obj_val && obj_val !== "") return obj_val;
+        }
         if (!raw_vars_string) return "";
         var first_var = raw_vars_string.split("\n")[0];
         if (first_var.indexOf("$variables") > -1) {
@@ -154,51 +173,53 @@ function calculate(is_preview){
       var vars = getCol("vars_tr");
       if (vars.length === 0) return;
       var raw_vars = getValue("vars_tr");
-      var design_name = getDesignName(raw_vars);
+      var design_name = getDesignName(raw_vars, "obj_tr");
 
       var func = getValue("func_tr");
       var func_cust = getValue("func_cust");
       var use_na_rm = getValue("tr_narm_cbox") == "1";
       var use_zeros_na = getValue("tr_zeros_na_cbox") == "1";
       var naming = getValue("names_tr");
-      var save_name = getValue("save_tr");
       var groups = getCol("vars_group_tr");
 
       var group_start = "";
       var group_end = "";
       if (groups.length > 0) {
-          group_start = " %>% srvyr::group_by(" + groups.join(", ") + ")";
-          group_end = " %>% srvyr::ungroup()";
+          var q_groups = groups.map(function(g) { return "`" + g + "`"; }).join(", ");
+          group_start = " %>% dplyr::group_by(" + q_groups + ")";
+          group_end = " %>% dplyr::ungroup()";
+      }
+
+      var svy_group_start = "";
+      var svy_group_end = "";
+      if (groups.length > 0) {
+          var q_svy_g = groups.map(function(g) { return "`" + g + "`"; }).join(", ");
+          svy_group_start = " %>% srvyr::group_by(" + q_svy_g + ")";
+          svy_group_end = " %>% srvyr::ungroup()";
       }
 
       var input_ptr = use_zeros_na ? "dplyr::na_if(., 0)" : ".";
-
       var fn_call = "";
       if (func == "custom") {
           fn_call = func_cust;
       } else {
           var is_summary = ["mean","sum","sd","var","min","max"].indexOf(func) > -1;
-
           if (use_zeros_na || (use_na_rm && is_summary)) {
              var params = input_ptr;
-             if (use_na_rm && is_summary) {
-                 params += ", na.rm = TRUE";
-             }
-             // FIX: Explicitly wrap the lambda in a named list so {.fn} gets the correct name
+             if (use_na_rm && is_summary) params += ", na.rm = TRUE";
              fn_call = "list(" + func + " = ~ " + func + "(" + params + "))";
           } else {
              fn_call = func;
           }
       }
       var name_arg = (naming == "") ? "" : ", .names = \"" + naming + "\"";
+      var quoted_vars = vars.map(function(v) { return "'" + v.replace(/'/g, "\\'") + "'"; }).join(", ");
 
       
       // MAIN MODE
-      var quoted_vars = vars.map(function(v) { return "'" + v + "'"; }).join(", ");
       echo("require(srvyr)\n");
-      echo("design_tr <- " + design_name + " %>% srvyr::as_survey()" + group_start + " %>% dplyr::mutate(dplyr::across(c(" + quoted_vars + "), " + fn_call + name_arg + "))" + group_end + "\n");
-
-      // Restore labels
+      echo("require(dplyr)\n");
+      echo("design_tr <- " + design_name + " %>% srvyr::as_survey()" + svy_group_start + " %>% dplyr::mutate(dplyr::across(c(" + quoted_vars + "), " + fn_call + name_arg + "))" + svy_group_end + "\n");
       echo(genLabelRestoreCode(design_name, "design_tr"));
         
 }

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: rk.survey.wrangling 0.1.4\n"
+"Project-Id-Version: rk.survey.wrangling 0.2.0\n"
 "Report-Msgid-Bugs-To: https://mail.kde.org/mailman/listinfo/kde-i18n-doc\n"
 "POT-Creation-Date: 2026-02-13 12:00+0000\n"
 "PO-Revision-Date: 2026-02-13 12:00+0000\n"
@@ -222,3 +222,81 @@ msgstr "Umfrage Gesamtscore erstellt: "
 
 msgid "Calculate row-wise scores (Mean/Sum) within a survey design object."
 msgstr "Berechnen Sie zeilenweise Scores (Mittelwert/Summe) innerhalb eines Umfragedesign-Objekts."
+
+# --- ACTUALIZAR (reemplazar equivalentes de v0.1.5 si existen) ---
+msgid "A suite of plugins for manipulating complex survey objects using 'srvyr', 'survey', and 'stringr'. Includes batch transformations, recoding, composite scoring, and memory-safe factor-to-numeric parsing."
+msgstr "Eine Plugin-Suite zur Bearbeitung komplexer Stichprobendesigns mit 'srvyr', 'survey' und 'stringr'. Enthält Stapeltransformationen, Umkodierung, Summenscores und speicherschonende Faktor-zu-Numerisch-Konvertierung."
+
+msgid "<i>Note: Preview limited to working columns (old & new) and 50 rows.</i>"
+msgstr "<i>Hinweis: Vorschau auf die bearbeiteten Spalten (alt & neu) und 50 Zeilen begrenzt.</i>"
+
+msgid "<i>Note: Preview limited to working columns (items & score) and 50 rows.</i>"
+msgstr "<i>Hinweis: Vorschau auf die bearbeiteten Spalten (Items & Score) und 50 Zeilen begrenzt.</i>"
+
+# --- NUEVAS CADENAS v0.2.0 ---
+msgid "Survey design object"
+msgstr "Stichprobendesign-Objekt"
+
+msgid "Survey Factor to Numeric"
+msgstr "Stichproben-Faktor zu Numerisch"
+
+msgid "Factor / Character variables to parse"
+msgstr "Zu parsende Faktor- / Textvariablen"
+
+msgid "Parsing Rules"
+msgstr "Extraktionsregeln"
+
+msgid "Numeric Extraction Match"
+msgstr "Zahlenextraktion"
+
+msgid "First numeric match (e.g. '1910 (2000 PUMS)' -> 1910)"
+msgstr "Erster Zahlentreffer (z. B. '1910 (2000 PUMS)' -> 1910)"
+
+msgid "Last numeric match (e.g. '1915-1924' -> 1924)"
+msgstr "Letzter Zahlentreffer (z. B. '1915-1924' -> 1924)"
+
+msgid "Extract ALL numbers & join into text column"
+msgstr "ALLE Zahlen extrahieren & in Textspalte verbinden"
+
+msgid "Limit extraction until a stop delimiter"
+msgstr "Extraktion bis zu einem Stopp-Trennzeichen begrenzen"
+
+msgid "Stop delimiter (e.g. '(' or type a space)"
+msgstr "Stopp-Trennzeichen (z. B. '(' oder Leerzeichen eingeben)"
+
+msgid "Join separator (for 'Extract ALL' mode)"
+msgstr "Verbindungstrennzeichen (für Modus 'ALLE extrahieren')"
+
+msgid "Clean thousand commas & currency symbols (e.g. $175,000 -> 175000)"
+msgstr "Tausenderkommas & Währungssymbole entfernen (z. B. $175,000 -> 175000)"
+
+msgid "Allow negative signs (-)"
+msgstr "Minuszeichen (-) zulassen"
+
+msgid "Regex pattern mapped to 0 (optional, leave empty to disable)"
+msgstr "Regex-Muster für 0 (optional, leer lassen zum Deaktivieren)"
+
+msgid "Regex pattern mapped to NA (optional, e.g. Missing|Refused|999)"
+msgstr "Regex-Muster für NA (optional, z. B. Missing|Refused|999)"
+
+msgid "Output data type"
+msgstr "Ausgabe-Datentyp"
+
+msgid "Integer (as.integer - Half RAM)"
+msgstr "Ganzzahl (as.integer - Halber RAM)"
+
+msgid "Numeric / Double (as.numeric)"
+msgstr "Numerisch / Gleitkomma (as.numeric)"
+
+msgid "Character (required for 'Extract ALL' joined output)"
+msgstr "Text (erforderlich für verbundene Ausgabe bei 'ALLE extrahieren')"
+
+msgid "Suffix (leave empty to overwrite original)"
+msgstr "Suffix (leer lassen zum Überschreiben des Originals)"
+
+msgid "<i>Note: Preview limited to working columns (old & new) and 50 rows. Operates only on factor levels() to protect RAM.</i>"
+msgstr "<i>Hinweis: Vorschau auf die bearbeiteten Spalten (alt & neu) und 50 Zeilen begrenzt. Arbeitet nur auf levels(), um RAM zu sparen.</i>"
+
+msgid "Extract numeric values from factor levels in bulk using stringr without high RAM overhead."
+msgstr "Extrahiert numerische Werte aus Faktorstufen im Stapel mit stringr ohne hohen RAM-Verbrauch."
+

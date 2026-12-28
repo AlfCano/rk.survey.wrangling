@@ -18,7 +18,11 @@ function preview(){
         });
     }
 
-    function getDesignName(raw_vars_string) {
+    function getDesignName(raw_vars_string, obj_slot_id) {
+        if (obj_slot_id) {
+            var obj_val = getValue(obj_slot_id);
+            if (obj_val && obj_val !== "") return obj_val;
+        }
         if (!raw_vars_string) return "";
         var first_var = raw_vars_string.split("\n")[0];
         if (first_var.indexOf("$variables") > -1) {
@@ -48,15 +52,14 @@ function preview(){
       var vars = getCol("vars_cp");
       if (vars.length === 0) return;
       var raw_vars = getValue("vars_cp");
-      var design_name = getDesignName(raw_vars);
+      var design_name = getDesignName(raw_vars, "obj_cp");
 
       var method = getValue("method_cp");
-      var newname = getValue("name_cp");
+      var newname = getValue("name_cp").trim();
       var use_na = getValue("na_cp") == "1";
       var na_arg = use_na ? "TRUE" : "FALSE";
-      var save_name = getValue("save_cp");
 
-      var quoted_vars = vars.map(function(v) { return "'" + v + "'"; }).join(", ");
+      var quoted_vars = vars.map(function(v) { return "'" + v.replace(/'/g, "\\'") + "'"; }).join(", ");
       var vars_str = "dplyr::pick(c(" + quoted_vars + "))";
       var calc_code = "";
 
@@ -69,13 +72,12 @@ function preview(){
       else if (method == "var") { calc_code = "apply(" + vars_str + ", 1, var, na.rm = " + na_arg + ")"; }
       else if (method == "count") { calc_code = "rowSums(!is.na(" + vars_str + "))"; }
 
-      echo("require(srvyr)\n");
-      echo("require(dplyr)\n");
-
       
-      // PREVIEW MODE
-      echo("prev_svy <- " + design_name + " %>% srvyr::as_survey() %>% head(50) %>% dplyr::mutate(" + newname + " = " + calc_code + ")\n");
-      echo("preview_data <- prev_svy %>% as.data.frame() %>% dplyr::select(dplyr::all_of(c(" + quoted_vars + ")), dplyr::all_of(c('" + newname + "')))\n");
+      // PREVIEW MODE: Subset 50 rows & working columns BEFORE calculating
+      echo("require(dplyr)\n");
+      echo("src_df <- if('variables' %in% names(" + design_name + ")) " + design_name + "$variables else " + design_name + "\n");
+      echo("prev_df <- utils::head(src_df[, c(" + quoted_vars + "), drop = FALSE], 50)\n");
+      echo("preview_data <- as.data.frame(prev_df %>% dplyr::mutate(`" + newname + "` = " + calc_code + "))\n");
         
 }
 
@@ -117,7 +119,11 @@ function calculate(is_preview){
         });
     }
 
-    function getDesignName(raw_vars_string) {
+    function getDesignName(raw_vars_string, obj_slot_id) {
+        if (obj_slot_id) {
+            var obj_val = getValue(obj_slot_id);
+            if (obj_val && obj_val !== "") return obj_val;
+        }
         if (!raw_vars_string) return "";
         var first_var = raw_vars_string.split("\n")[0];
         if (first_var.indexOf("$variables") > -1) {
@@ -147,15 +153,14 @@ function calculate(is_preview){
       var vars = getCol("vars_cp");
       if (vars.length === 0) return;
       var raw_vars = getValue("vars_cp");
-      var design_name = getDesignName(raw_vars);
+      var design_name = getDesignName(raw_vars, "obj_cp");
 
       var method = getValue("method_cp");
-      var newname = getValue("name_cp");
+      var newname = getValue("name_cp").trim();
       var use_na = getValue("na_cp") == "1";
       var na_arg = use_na ? "TRUE" : "FALSE";
-      var save_name = getValue("save_cp");
 
-      var quoted_vars = vars.map(function(v) { return "'" + v + "'"; }).join(", ");
+      var quoted_vars = vars.map(function(v) { return "'" + v.replace(/'/g, "\\'") + "'"; }).join(", ");
       var vars_str = "dplyr::pick(c(" + quoted_vars + "))";
       var calc_code = "";
 
@@ -168,13 +173,11 @@ function calculate(is_preview){
       else if (method == "var") { calc_code = "apply(" + vars_str + ", 1, var, na.rm = " + na_arg + ")"; }
       else if (method == "count") { calc_code = "rowSums(!is.na(" + vars_str + "))"; }
 
-      echo("require(srvyr)\n");
-      echo("require(dplyr)\n");
-
       
       // MAIN MODE
-      echo("design_score <- " + design_name + " %>% srvyr::as_survey() %>% dplyr::mutate(" + newname + " = " + calc_code + ")\n");
-
+      echo("require(srvyr)\n");
+      echo("require(dplyr)\n");
+      echo("design_score <- " + design_name + " %>% srvyr::as_survey() %>% dplyr::mutate(`" + newname + "` = " + calc_code + ")\n");
       echo(genLabelRestoreCode(design_name, "design_score"));
         
 }

@@ -1,14 +1,21 @@
 # rk.survey.wrangling: Tidy Manipulation of Complex Surveys
 
-![Version](https://img.shields.io/badge/Version-0.1.5-blue.svg)
+![Version](https://img.shields.io/badge/Version-0.2.0-blue.svg)
 ![License](https://img.shields.io/badge/License-GPLv3-blue.svg)
 ![RKWard](https://img.shields.io/badge/Platform-RKWard-green)
 [![R Linter](https://github.com/AlfCano/rk.survey.wrangling/actions/workflows/lintr.yml/badge.svg)](https://github.com/AlfCano/rk.survey.wrangling/actions/workflows/lintr.yml)
 
-**rk.survey.wrangling** extends RKWard's capabilities to handle complex survey designs (`svydesign` objects). It leverages the `{srvyr}` package to apply modern, "tidy" manipulation verbs (like `mutate`, `group_by`, and `across`) to survey data while automatically preserving sampling weights, stratification, and variance estimation parameters.
+**rk.survey.wrangling** extends RKWard's capabilities to handle complex survey designs (`svydesign` and `svyrep.design` objects). It leverages `{srvyr}`, `{dplyr}`, and `{stringr}` to apply modern manipulation verbs (`mutate`, `group_by`, `across`) and memory-safe factor parsing while preserving sampling weights, stratification, and RKWard variable labels.
 
 ___
 
+## 🚀 What's New in Version 0.2.0
+
+*   **New Component — Survey Factor to Numeric:** Bulk-extracts numbers from factor/character columns using `{stringr}` by operating strictly on `levels(x)` (and mapping via internal integer indices). Avoids duplicating multi-million-row survey objects in RAM, supports `as.integer` (half RAM), *First* / *Last* / *Extract ALL & join* modes, optional stop delimiters, currency/comma cleaning (`$175,000` -> `175000`), and custom regex patterns for `0` and `NA`.
+*   **Auto-Focus Variable Selection:** Added a dedicated `Survey design object` slot and dynamic JavaScript `<script>` logic across all 4 components so variable selectors automatically filter to `$variables` of the chosen `survey.design` or `svyrep.design`.
+*   **Memory-Safe 50-Row Previews:** Rewrote preview generation in all 4 components to slice `head(..., 50)` and select *only* the working columns (old and new) *before* mutating—preventing full-dataset RAM spikes on massive surveys (e.g., 15M+ row ACS files).
+*   **Batch Recode Factor Fix (`vctrs` Safety):** In *Character / Factor* mode, `dplyr::case_match()` now wraps factor inputs in `as.character(.)`, preventing `vctrs` *"loss of generality"* errors when recoding factor variables.
+*   **Updated Translations:** Added Spanish, French, German, and Brazilian Portuguese translations for the new component, Auto-Focus slot, and updated preview notes.
 
 ## 🚀 What's New in Version 0.1.5
 
@@ -53,6 +60,13 @@ Calculate new variables based on row-wise aggregation of items.
 *   **Methods:** Mean, Sum, Median, SD, Min/Max, Count (N valid).
 *   **Context:** Unlike standard data frames, this adds the new score directly into the survey design object, ready for weighted regression or tabulation.
 
+### 4. Survey Factor to Numeric
+Memory-safe bulk parser for converting messy labeled factors (e.g., IPUMS `"1910 (2000 PUMS)"`, `"$175,000**"`, `"99 (Topcode)"`) into clean numeric/integer columns on multi-million-row surveys.
+*   **Zero-Bloat `levels()` Engine:** Evaluates regex rules only on unique `levels(x)` rather than scanning millions of rows as strings.
+*   **Flexible Extraction:** Extract the **First** match, **Last** match, or **ALL numbers joined** by a custom separator, with an optional **stop delimiter** (e.g., `(` or space).
+*   **Domain-Aware Cleaning:** Strips thousand commas and `$` signs, supports negative values, and lets you map special text labels to `0` (e.g., `Less than 1|less than one year`) or `NA` (e.g., `Missing|Refused|999`) via regex.
+*   **RAM-Friendly Output:** Choose `integer` (half RAM), `numeric`, or `character`, preserving `.rk.meta` variable labels.
+
 
 
 ### 🌍 Internationalization
@@ -68,7 +82,7 @@ The interface is fully localized in:
 You must have [RKWard](https://rkward.kde.org/) installed along with the following R packages. The plugin will automatically attempt to load them when required:
 
 ```R
-install.packages(c("srvyr", "survey", "dplyr"))
+install.packages(c("srvyr", "survey", "dplyr", "stringr"))
 
 ```
 
@@ -101,18 +115,26 @@ Apply single functions across multiple survey variables.
 *   Select your survey design object and target variables.
 *   Choose standard functions (log, scale, mean) or inject custom lambda expressions.
 *   Handles NAs and structurally zero values on the fly.
+*   Displays only the working columns (old and new) limited to 50 rows.
 
 ### 2. Survey Batch Recode
 The ultimate tool for cleaning demographic data (e.g., standardizing "Missing" values to `NA`).
 *   Map Old Values to New Values.
 *   Control the Default Behavior (Else): Copy original values, force to NA, or set a specific custom value.
 *   Safely convert outputs between Numeric and Factor types.
+*   Displays only the working columns (old and new) limited to 50 rows.
 
 ### 3. Survey Composite Score
 Aggregate multiple items (like Likert scale questions) into a single analytical score.
 *   Select the target items.
 *   Choose the aggregation method (Mean, Sum, Variance, SD).
 *   Name the new variable and save the updated survey object.
+
+### 4. Survey Factor to Numeric
+Ideal for large census/survey microdata where numeric fields arrive as labeled factors (e.g., IPUMS `AGE`, `YRIMMIG`, `YRSUSA1`, `UHRSWORK`, `INCWAGE`).
+*   Select your survey design object (the selector auto-focuses on its variables) and choose one or more factor/character columns.
+*   Configure extraction mode (*First*, *Last*, or *Extract ALL & join*), optional stop delimiter, comma/currency cleaning, and optional regex patterns mapped to `0` or `NA`.
+*   Check **Preview data** (50 rows, working columns only) and save to a new object or overwrite in place (`Suffix` left empty).
 
 ---
 

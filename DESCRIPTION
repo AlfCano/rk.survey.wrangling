@@ -1,16 +1,18 @@
 Package: rk.survey.wrangling
 Type: Package
 Title: A suite of plugins for manipulating complex survey objects using
-        'srvyr' and 'survey'. Includes batch transformations, recoding,
-        and scoring within survey designs.
-Version: 0.1.5
-Date: 2026-11-05
+        'srvyr', 'survey', and 'stringr'. Includes batch
+        transformations, recoding, composite scoring, and memory-safe
+        factor-to-numeric parsing.
+Version: 0.2.0
+Date: 2026-12-28
 Author: Alfonso Cano
 Maintainer: Alfonso Cano <alfonso.cano@correo.buap.mx>
 Enhances: rkward
 Description: A suite of plugins for manipulating complex survey objects
-        using 'srvyr' and 'survey'. Includes batch transformations,
-        recoding, and scoring within survey designs.
+        using 'srvyr', 'survey', and 'stringr'. Includes batch
+        transformations, recoding, composite scoring, and memory-safe
+        factor-to-numeric parsing.
 License: GPL (>= 3)
 Encoding: UTF-8
 LazyLoad: yes

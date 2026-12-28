@@ -18,10 +18,10 @@
 	-->
 	<about
 		name="rk.survey.wrangling"
-		shortinfo="A suite of plugins for manipulating complex survey objects using 'srvyr' and 'survey'. Includes batch transformations, recoding, and scoring within survey designs."
-		longinfo="A suite of plugins for manipulating complex survey objects using 'srvyr' and 'survey'. Includes batch transformations, recoding, and scoring within survey designs."
-		version="0.1.5"
-		releasedate="2026-11-05"
+		shortinfo="A suite of plugins for manipulating complex survey objects using 'srvyr', 'survey', and 'stringr'. Includes batch transformations, recoding, composite scoring, and memory-safe factor-to-numeric parsing."
+		longinfo="A suite of plugins for manipulating complex survey objects using 'srvyr', 'survey', and 'stringr'. Includes batch transformations, recoding, composite scoring, and memory-safe factor-to-numeric parsing."
+		version="0.2.0"
+		releasedate="2026-12-28"
 		url="https://github.com/AlfCano/rk.survey.wrangling"
 		license="GPL (&gt;= 3)"
 	>
@@ -51,6 +51,13 @@
 			label="Survey Composite Score"
 			type="standard"
 			file="plugins/SurveyCompositeScore.xml"
+		>
+		</component>
+		<component
+			id="cmp_SrvyBtchTrnsfrmSrvyFctrtN"
+			label="Survey Factor to Numeric"
+			type="standard"
+			file="plugins/SurveyFactortoNumeric.xml"
 		>
 		</component>
 		<component
@@ -85,6 +92,19 @@
 			>
 				<entry
 					component="cmp_SrvyBtchTrnsfrmSrvyCmpstS"
+				/>
+			</menu>
+		</menu>
+		<menu
+			id="men_Survey"
+			label="Survey"
+		>
+			<menu
+				id="men_SrvyWrngln"
+				label="Survey Wrangling"
+			>
+				<entry
+					component="cmp_SrvyBtchTrnsfrmSrvyFctrtN"
 				/>
 			</menu>
 		</menu>
